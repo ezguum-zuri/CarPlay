@@ -319,7 +319,7 @@ $("goWork").onclick=()=>S.work?go(navUrl(S.work)):(fillSettings(),openSheet("set
 /* ---------- Accesos rápidos ---------- */
 function quickItems(){
   const q=[
-    trip.on?{ic:"stop",cls:"stop",label:"Parar viaje",sub:"GPS activo",fn:toggleTrip}:{ic:"play",cls:"hot",label:"Empezar viaje",sub:"Velocidad y km",fn:toggleTrip},
+    trip.on?{ic:"stop",cls:"stop",label:"Parar viaje",sub:"Contando km",fn:toggleTrip}:{ic:"play",cls:"hot",label:"Empezar viaje",sub:"Velocidad y km",fn:toggleTrip},
     {ic:"fuel",c:"#ffb020",label:"Gasolinera",sub:"Más cercana",fn:()=>go(searchUrl("gasolinera"))},
     {ic:"park",c:"#5aa2ff",label:"Parking",sub:"Cerca de mí",fn:()=>go(searchUrl("parking"))},
     {ic:"pin",c:"#ff4d5e",label:"Aparqué aquí",sub:S.parked?"Ver mi coche":"Guardar sitio",fn:parkHere},
@@ -415,40 +415,61 @@ function setSpeed(kmh){
   document.body.classList.toggle("fast",v>120);
 }
 
-/* ---------- GPS y viaje ---------- */
-const trip={on:false,watch:null,last:null,dist:0,max:0,start:0};
+/* ---------- GPS y viaje ----------
+   El velocímetro funciona siempre que la página esté abierta.
+   "Empezar viaje" solo cuenta km, tiempo y máxima, y mantiene la pantalla encendida. */
+const trip={on:false,dist:0,max:0,start:0,lastDist:null};
+const gps={watch:null,prev:null,kmh:0,lastFix:0};
 const dirs=["N","NE","E","SE","S","SO","O","NO"];
 const R=x=>x*Math.PI/180;
 const hav=(a,b)=>{const dLat=R(b.latitude-a.latitude),dLon=R(b.longitude-a.longitude);const h=Math.sin(dLat/2)**2+Math.cos(R(a.latitude))*Math.cos(R(b.latitude))*Math.sin(dLon/2)**2;return 2*6371e3*Math.asin(Math.sqrt(h))};
 function setGps(t,ok){const g=$("gps");g.textContent=t;g.classList.toggle("ok",!!ok)}
+function startGps(){
+  if(!("geolocation" in navigator)){setGps("Este navegador no tiene GPS");return}
+  if(gps.watch!=null)navigator.geolocation.clearWatch(gps.watch);
+  if(!gps.lastFix)setGps("Buscando GPS…");
+  gps.watch=navigator.geolocation.watchPosition(onPos,e=>{
+    if(e.code===1)setGps("Sin permiso: Ajustes › Privacidad › Localización › Safari › Al usar la app + Ubicación exacta");
+    else if(!gps.lastFix)setGps("Buscando GPS…");
+  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
 function toggleTrip(){
-  if(trip.on){
-    navigator.geolocation.clearWatch(trip.watch);trip.on=false;setSpeed(0);$("heading").innerHTML="";setGps("");wake(false);render();return;
-  }
-  if(!("geolocation" in navigator))return toast("Sin GPS en este navegador");
-  Object.assign(trip,{on:true,last:null,dist:0,max:0,start:Date.now()});
-  $("dist").textContent="0,0 km";$("vmax").textContent="0";$("ttime").textContent="0:00";setGps("Buscando GPS…");
-  trip.watch=navigator.geolocation.watchPosition(onPos,e=>setGps(e.code===1?"Permite la ubicación en Ajustes › Safari":"Sin señal GPS"),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
-  wake(true);render();
+  if(trip.on){trip.on=false;wake(false);render();return}
+  Object.assign(trip,{on:true,dist:0,max:0,start:Date.now(),lastDist:null});
+  $("dist").textContent="0,0 km";$("vmax").textContent="0";$("ttime").textContent="0:00";
+  startGps();wake(true);render();
 }
 function onPos(p){
-  const c=p.coords;
-  let kmh=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
-  if(trip.last){
-    const d=hav(trip.last.coords,c),dt=(p.timestamp-trip.last.timestamp)/1000;
-    if(c.accuracy<40&&d>3)trip.dist+=d;
-    if(kmh==null&&dt>0)kmh=d/dt*3.6;
+  const c=p.coords,t=p.timestamp||Date.now();
+  gps.lastFix=Date.now();
+  /* 1) velocidad que da el propio GPS del iPhone */
+  let kmh=(typeof c.speed==="number"&&isFinite(c.speed)&&c.speed>=0)?c.speed*3.6:null;
+  /* 2) si no la da, se calcula con la distancia entre dos posiciones */
+  if(kmh==null&&gps.prev){
+    const dt=(t-gps.prev.t)/1000;
+    if(dt>=1){const d=hav(gps.prev.c,c);kmh=(d>Math.max(5,c.accuracy*0.5))?d/dt*3.6:0}
   }
-  trip.last=p;
-  kmh=kmh&&kmh>=3?kmh:0;
-  setSpeed(kmh);
-  if(kmh>trip.max){trip.max=kmh;$("vmax").textContent=Math.round(kmh)}
-  $("dist").textContent=(trip.dist/1000).toFixed(1).replace(".",",")+" km";
+  if(!gps.prev||(t-gps.prev.t)>=1000)gps.prev={c:{latitude:c.latitude,longitude:c.longitude},t};
+  if(kmh==null)kmh=gps.kmh;
+  if(kmh>250)kmh=gps.kmh;                 /* salto raro del GPS */
+  gps.kmh=gps.kmh*0.35+kmh*0.65;           /* suaviza un poco */
+  const v=gps.kmh<3?0:gps.kmh;
+  setSpeed(v);
+  /* viaje */
+  if(trip.on){
+    if(trip.lastDist){const d=hav(trip.lastDist,c);if(c.accuracy<40&&d>Math.max(5,c.accuracy*0.5)){trip.dist+=d;trip.lastDist={latitude:c.latitude,longitude:c.longitude}}}
+    else trip.lastDist={latitude:c.latitude,longitude:c.longitude};
+    if(v>trip.max){trip.max=v;$("vmax").textContent=Math.round(v)}
+    $("dist").textContent=(trip.dist/1000).toFixed(1).replace(".",",")+" km";
+  }
   const hd=c.heading;
-  $("heading").innerHTML=hd!=null&&!isNaN(hd)&&kmh>0?`${I("arrow",`width:12px;height:12px;transform:rotate(${hd}deg)`)}${dirs[Math.round(hd/45)%8]}`:"";
+  $("heading").innerHTML=typeof hd==="number"&&isFinite(hd)&&v>0?`${I("arrow",`width:12px;height:12px;transform:rotate(${hd}deg)`)}${dirs[Math.round(hd/45)%8]}`:"";
   setGps(c.accuracy>50?"GPS débil ±"+Math.round(c.accuracy)+" m":"GPS",c.accuracy<=50);
   if(!wx.done)loadWeather(c.latitude,c.longitude);
 }
+/* si deja de llegar señal, la aguja vuelve a 0 */
+setInterval(()=>{if(gps.lastFix&&Date.now()-gps.lastFix>10000){gps.kmh=0;setSpeed(0);$("heading").innerHTML="";setGps("Sin señal GPS")}},2000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")startGps()});
 
 /* ---------- Aparcar ---------- */
 function parkHere(){
@@ -479,10 +500,10 @@ async function loadWeather(lat,lon){
 }
 $("wi").innerHTML=I("psun","width:44px;height:44px;color:#8a90a0");
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>loadWeather(p.coords.latitude,p.coords.longitude),()=>{},{timeout:10000,maximumAge:600000});
-setInterval(()=>{if(trip.last){wx.done=false;loadWeather(trip.last.coords.latitude,trip.last.coords.longitude)}},30*60*1000);
+setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.prev.c.longitude)}},30*60*1000);
 
 /* ---------- Arranque ---------- */
-render();tick();setInterval(tick,1000);
+render();tick();setInterval(tick,1000);startGps();
 }
 </script>
 </body>
