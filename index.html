@@ -17,7 +17,7 @@ VOICE: calma de salpicadero nocturno, nada que distraiga al conducir
 IDEA: un cuadro de mandos de coche eléctrico moderno, pensado en horizontal
 PICTURE: un velocímetro circular grande con degradado que se enciende con la velocidad
 COLOUR and TYPE: negro azulado, cian a azul como acento, ámbar/rojo solo para avisos; tipografía del sistema (SF) en pesos fuertes
-LAYOUT: dock vertical a la izquierda, velocímetro al centro, destinos y tiempo, y accesos rápidos a la derecha
+LAYOUT: solo para mirar: velocímetro y hora a la izquierda, el tiempo en ruta a la derecha
 */
 :root{
   --bg:#06070b; --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.08);
@@ -44,17 +44,8 @@ button:active{transform:scale(.95)}
 button{transition:transform .1s,background .2s}
 
 /* ===== Disposición apaisada (principal) ===== */
-.app{height:100%;display:grid;gap:var(--gap);grid-template-columns:76px minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.app{height:100%;display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .app>*{min-height:0}
-.dock{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}
-.dock .time{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px;letter-spacing:-.3px}
-.dock .apps{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
-.dk{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.35)}
-.dk.nav{background:linear-gradient(160deg,#5aa2ff,#2a5bff)}
-.dk.mus{background:linear-gradient(160deg,#ff6b8b,#ff2d55)}
-.dk.tel{background:linear-gradient(160deg,#4ee38a,#1fb85a)}
-.dk.wa{background:linear-gradient(160deg,#3ee07a,#11a85a)}
-.dk.set{background:var(--glass2);box-shadow:none;width:46px;height:46px;border-radius:15px}
 
 /* Velocímetro, centrado y protagonista */
 .speed{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px}
@@ -89,21 +80,18 @@ button{transition:transform .1s,background .2s}
 .rainmsg{font-size:13px;font-weight:600;padding:8px 11px;border-radius:12px;background:rgba(90,162,255,.12);color:#9cc4ff;display:flex;gap:8px;align-items:center}
 .rainmsg.dry{background:rgba(52,211,153,.1);color:#7fe3bd}
 .rainmsg svg{width:16px;height:16px;flex:none}
-.hours{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1;min-height:0;align-content:center}
+.hours{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:1;min-height:0;align-content:center}
 .hr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px;background:rgba(255,255,255,.035)}
 .hr small{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
-.hr b{font-size:15px;font-variant-numeric:tabular-nums}
+.hr b{font-size:17px;font-variant-numeric:tabular-nums}
 .hr em{font-style:normal;font-size:11px;font-weight:700;color:#7fb2ff;min-height:13px}
-.hr svg{width:24px;height:24px}
-.sunrow{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:600;gap:8px}
+.hr svg{width:28px;height:28px}
+.sunrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:600;gap:8px}
+#sun{display:flex;gap:14px;flex-wrap:wrap}
+.gear{width:40px;height:40px;border-radius:13px;background:var(--glass2);display:grid;place-items:center;color:var(--mut);flex:none}
+.gear svg{width:20px;height:20px}
 .sunrow span{display:flex;gap:5px;align-items:center;white-space:nowrap}
 .sunrow svg{width:15px;height:15px}
-.dest{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.go{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--glass2);text-align:left;min-height:46px}
-.go .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
-.go b{display:block;font-size:14px}
-.go small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.go>div{min-width:0}
 
 /* Botones de los menús */
 .q{border-radius:18px;background:var(--glass2);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:10px 12px;text-align:left}
@@ -113,10 +101,7 @@ button{transition:transform .1s,background .2s}
 
 /* ===== Vertical ===== */
 @media (orientation:portrait){
-  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) auto}
-  .dock{flex-direction:row;padding:8px 12px;order:3}
-  .dock .apps{flex-direction:row;justify-content:space-around}
-  .dock .time{display:none}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
   .trip{grid-column:1/-1;justify-content:center;min-height:40px}
   .speed{padding-top:58px}
@@ -125,13 +110,8 @@ button{transition:transform .1s,background .2s}
 /* Pantallas bajas en horizontal (iPhone) */
 @media (orientation:landscape) and (max-height:430px){
   :root{--gap:8px;--r:22px}
-  .dk{width:48px;height:48px;border-radius:15px}
-  .dk.set{width:42px;height:42px}
-  .dock .apps{gap:6px}
-  .app{grid-template-columns:66px minmax(0,1.45fr) minmax(0,1fr)}
   .st b{font-size:14px}
   .side{padding:12px 14px;gap:7px}
-  .go{min-height:40px;padding:6px 8px}
   .hr{padding:4px 0}
 }
 
@@ -172,16 +152,6 @@ body.night .dk{filter:brightness(.8)}
 </svg>
 
 <div class="app">
-  <nav class="dock glass">
-    <div class="apps">
-      <button class="dk nav" id="bNav" aria-label="Navegar"></button>
-      <button class="dk mus" id="bMus" aria-label="Música"></button>
-      <button class="dk tel" id="bTel" aria-label="Llamar"></button>
-      <button class="dk wa" id="bWa" aria-label="WhatsApp"></button>
-    </div>
-    <button class="dk set" id="bSet" aria-label="Más"></button>
-  </nav>
-
   <section class="speed glass">
     <div class="gps" id="gps"></div>
     <div class="clock"><b id="clk">--:--</b><span id="cdate"></span></div>
@@ -212,49 +182,19 @@ body.night .dk{filter:brightness(.8)}
     </div>
     <div class="rainmsg" id="rain" hidden></div>
     <div class="hours" id="hours"></div>
-    <div class="sunrow" id="sun"></div>
-    <div class="dest">
-      <button class="go" id="goHome"></button>
-      <button class="go" id="goWork"></button>
-    </div>
+    <div class="sunrow"><div id="sun"></div><button class="gear" id="bSet" aria-label="Ajustes"></button></div>
   </section>
 </div>
 
-<div class="sheet" id="pickSheet"><div class="panel">
-  <h2><span id="pickTitle"></span><button class="x" data-close aria-label="Cerrar"></button></h2>
-  <div class="pick" id="pickBody"></div>
-</div></div>
-
 <div class="sheet" id="setSheet"><div class="panel">
   <h2>Ajustes<button class="x" data-close aria-label="Cerrar"></button></h2>
-  <div class="cols">
-    <div>
-      <h3>Direcciones</h3>
-      <div class="row"><input id="home" placeholder="Dirección de casa"></div>
-      <div class="row"><input id="work" placeholder="Dirección del trabajo"></div>
-      <h3>Navegador</h3>
-      <div class="row"><select id="nav"><option value="apple">Apple Mapas</option><option value="google">Google Maps</option><option value="waze">Waze</option></select></div>
-      <h3>Música</h3>
-      <div class="row"><select id="music"><option value="apple">Apple Music</option><option value="spotify">Spotify</option><option value="youtube">YouTube Music</option></select></div>
-      <h3>Pantalla</h3>
-      <div class="row"><select id="night"><option value="auto">Modo noche automático (20:00–8:00)</option><option value="on">Modo noche siempre</option><option value="off">Modo noche nunca</option></select></div>
-    </div>
-    <div>
-      <h3>Contactos favoritos</h3>
-      <div id="favList"></div>
-      <div class="row"><input id="favName" placeholder="Nombre"><input id="favTel" placeholder="Teléfono" inputmode="tel"></div>
-      <button class="btn ghost" id="addFav">Añadir contacto</button>
-      <h3>Atajos de Siri</h3>
-      <p class="hint" style="margin-bottom:8px">El nombre exacto de un atajo de la app Atajos, por ejemplo "Abrir garaje".</p>
-      <div id="scList"></div>
-      <div class="row"><input id="scName" placeholder="Nombre del atajo"></div>
-      <button class="btn ghost" id="addSc">Añadir atajo</button>
-    </div>
-  </div>
+  <h3>Pantalla</h3>
+  <div class="row"><select id="night"><option value="auto">Modo noche automático (20:00–8:00)</option><option value="on">Modo noche siempre</option><option value="off">Modo noche nunca</option></select></div>
+  <p class="hint">Con "Viaje" en marcha, la pantalla no se apaga.</p>
   <h3>Instalar</h3>
   <p class="hint">En Safari: Compartir → "Añadir a pantalla de inicio". Para que se abra sola al subir al coche: app Atajos → Automatización → "Bluetooth" (el del coche) → "Abrir URL" con la dirección de esta página.</p>
   <div style="height:14px"></div>
-  <button class="btn" data-close>Guardar</button>
+  <button class="btn" data-close>Listo</button>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -308,85 +248,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200)};
 const go=url=>{window.location.href=url};
 
-/* ---------- Enlaces a apps ---------- */
-const navUrl=dest=>{const d=encodeURIComponent(dest);return S.nav==="google"?`comgooglemaps://?daddr=${d}&directionsmode=driving`:S.nav==="waze"?`waze://?q=${d}&navigate=yes`:`maps://?daddr=${d}&dirflg=d`};
-const searchUrl=q=>{const d=encodeURIComponent(q);return S.nav==="google"?`comgooglemaps://?q=${d}`:S.nav==="waze"?`waze://?q=${d}`:`maps://?q=${d}`};
-const navApp=()=>S.nav==="google"?"comgooglemaps://":S.nav==="waze"?"waze://":"maps://";
-const musicUrl=()=>S.music==="spotify"?"spotify:":S.music==="youtube"?"youtubemusic://":"music://";
-const navName=()=>({apple:"Apple Mapas",google:"Google Maps",waze:"Waze"})[S.nav];
-
-/* ---------- Dock y destinos ---------- */
-$("bNav").innerHTML=I("nav");$("bMus").innerHTML=I("music");$("bTel").innerHTML=I("phone");$("bWa").innerHTML=I("chat");$("bSet").innerHTML=I("more");
-document.querySelectorAll(".x").forEach(b=>b.innerHTML=I("x","width:20px;height:20px"));
-$("bNav").onclick=()=>openNav();
-$("bMus").onclick=()=>go(musicUrl());
-$("bTel").onclick=()=>openCall();
-$("bWa").onclick=()=>go("whatsapp://");
-$("bSet").onclick=()=>openMore();
-
-function renderDest(){
-  const btn=(id,ic,bg,name,addr)=>{$(id).innerHTML=`<div class="ic" style="background:${bg}">${I(ic,"width:20px;height:20px")}</div><div><b>${name}</b><small>${addr?esc(addr):"Toca para añadir"}</small></div>`};
-  btn("goHome","home","linear-gradient(150deg,#5aa2ff,#2a5bff)","Casa",S.home);
-  btn("goWork","work","linear-gradient(150deg,#ffc25a,#ff8a1f)","Trabajo",S.work);
-}
-$("goHome").onclick=()=>S.home?go(navUrl(S.home)):(fillSettings(),openSheet("setSheet"));
-$("goWork").onclick=()=>S.work?go(navUrl(S.work)):(fillSettings(),openSheet("setSheet"));
-
-/* ---------- Botón de viaje y menú "Más" ---------- */
-const tileHTML=x=>`<span class="ic" style="--c:${x.c||"#fff"}">${I(x.ic)}</span><div><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div>`;
+/* ---------- Botón de viaje ---------- */
 function renderTrip(){$("tripBtn").className="trip"+(trip.on?" on":"");$("tripBtn").innerHTML=trip.on?I("stop")+"Parar":I("play")+"Viaje"}
 $("tripBtn").onclick=()=>toggleTrip();
-function openMore(){
-  const it=[
-    {ic:"msg",c:"#34d399",label:"Mensajes",fn:()=>go("sms:")},
-    {ic:"pod",c:"#b37cff",label:"Podcasts",fn:()=>go("podcasts://")},
-    {ic:"screen",c:lock?"#40e0d0":"#8a90a0",label:"Pantalla",sub:lock?"Siempre encendida":"Normal",fn:()=>wake(!lock)},
-  ];
-  S.shortcuts.forEach(n=>it.push({ic:"bolt",c:"#b37cff",label:n,sub:"Atajo",fn:()=>go("shortcuts://run-shortcut?name="+encodeURIComponent(n))}));
-  it.push({ic:"set",c:"#8a90a0",label:"Ajustes",fn:()=>{fillSettings();openSheet("setSheet")}});
-  pick("Más",it);
-}
-const render=()=>{renderDest();renderTrip()};
-
-/* ---------- Hojas ---------- */
-const openSheet=id=>$(id).classList.add("open");
-const closeAll=()=>{document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("open"))};
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{const s=b.closest(".sheet");s.classList.remove("open");if(s.id==="setSheet")readSettings()});
-document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s){s.classList.remove("open");if(s.id==="setSheet")readSettings()}}));
-function pick(title,items){
-  $("pickTitle").textContent=title;
-  const body=$("pickBody");body.innerHTML="";
-  items.forEach(x=>{const b=document.createElement("button");b.className="q";b.innerHTML=tileHTML(x);b.onclick=()=>{closeAll();x.fn()};body.appendChild(b)});
-  openSheet("pickSheet");
-}
-function openNav(){
-  const it=[];
-  if(S.home) it.push({ic:"home",c:"#5aa2ff",label:"Casa",sub:S.home,fn:()=>go(navUrl(S.home))});
-  if(S.work) it.push({ic:"work",c:"#ffb020",label:"Trabajo",sub:S.work,fn:()=>go(navUrl(S.work))});
-  it.push({ic:"map",c:"#40e0d0",label:"Abrir "+navName(),fn:()=>go(navApp())});
-  it.push({ic:"fuel",c:"#ffb020",label:"Gasolinera",sub:"Más cercana",fn:()=>go(searchUrl("gasolinera"))});
-  it.push({ic:"park",c:"#5aa2ff",label:"Parking",sub:"Cerca de mí",fn:()=>go(searchUrl("parking"))});
-  it.push({ic:"pin",c:"#ff4d5e",label:S.parked?"Mi coche":"Aparqué aquí",sub:S.parked?"Ver dónde está":"Guardar sitio",fn:parkHere});
-  pick("¿A dónde vamos?",it);
-}
-function openCall(){
-  const it=S.favs.map(f=>({ic:"user",c:"#34d399",label:f.n,sub:f.t,fn:()=>go("tel:"+f.t.replace(/\s/g,""))}));
-  it.push({ic:"keys",c:"#8a90a0",label:"Teclado",fn:()=>go("tel:")});
-  if(!S.favs.length) it.push({ic:"set",c:"#8a90a0",label:"Añadir favoritos",fn:()=>{fillSettings();openSheet("setSheet")}});
-  pick("Llamar",it);
-}
+const render=()=>renderTrip();
 
 /* ---------- Ajustes ---------- */
-function fillSettings(){
-  $("home").value=S.home;$("work").value=S.work;$("nav").value=S.nav;$("music").value=S.music;$("night").value=S.night;
-  $("favList").innerHTML=S.favs.map((f,i)=>`<div class="item"><span>${esc(f.n)} · ${esc(f.t)}</span><button data-df="${i}">Quitar</button></div>`).join("");
-  $("scList").innerHTML=S.shortcuts.map((n,i)=>`<div class="item"><span>${esc(n)}</span><button data-ds="${i}">Quitar</button></div>`).join("");
-  document.querySelectorAll("[data-df]").forEach(b=>b.onclick=()=>{S.favs.splice(+b.dataset.df,1);save();fillSettings()});
-  document.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{S.shortcuts.splice(+b.dataset.ds,1);save();fillSettings();render()});
-}
-function readSettings(){S.home=$("home").value.trim();S.work=$("work").value.trim();S.nav=$("nav").value;S.music=$("music").value;S.night=$("night").value;save();render();applyNight()}
-$("addFav").onclick=()=>{const n=$("favName").value.trim(),t=$("favTel").value.trim();if(!n||!t)return toast("Pon nombre y teléfono");S.favs.push({n,t});$("favName").value=$("favTel").value="";save();fillSettings()};
-$("addSc").onclick=()=>{const n=$("scName").value.trim();if(!n)return;S.shortcuts.push(n);$("scName").value="";save();fillSettings();render()};
+const openSheet=id=>$(id).classList.add("open");
+function closeSettings(){$("setSheet").classList.remove("open");S.night=$("night").value;save();applyNight()}
+$("bSet").innerHTML=I("set");
+$("bSet").onclick=()=>{$("night").value=S.night;openSheet("setSheet")};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSettings);
+$("setSheet").addEventListener("click",e=>{if(e.target===$("setSheet"))closeSettings()});
+document.querySelectorAll(".x").forEach(b=>b.innerHTML=I("x","width:20px;height:20px"));
 
 /* ---------- Reloj y modo noche ---------- */
 function applyNight(){const h=new Date().getHours();document.body.classList.toggle("night",S.night==="on"||(S.night==="auto"&&(h>=20||h<8)))}
@@ -482,19 +356,6 @@ function onPos(p){
 setInterval(()=>{if(gps.lastFix&&Date.now()-gps.lastFix>10000){gps.kmh=0;setSpeed(0);$("heading").innerHTML="";setGps("Sin señal GPS")}},2000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")startGps()});
 
-/* ---------- Aparcar ---------- */
-function parkHere(){
-  if(!S.parked)return saveParking();
-  pick("Tu coche",[
-    {ic:"walk",c:"#5aa2ff",label:"Llévame al coche",sub:new Date(S.parked.t).toLocaleString("es-ES",{weekday:"short",hour:"2-digit",minute:"2-digit"}),fn:()=>go(`maps://?daddr=${S.parked.lat},${S.parked.lon}&dirflg=w`)},
-    {ic:"pin",c:"#ff4d5e",label:"Guardar aquí",sub:"Sustituye el anterior",fn:saveParking},
-    {ic:"trash",c:"#8a90a0",label:"Borrar",fn:()=>{delete S.parked;save();render();toast("Borrado")}},
-  ]);
-}
-function saveParking(){
-  navigator.geolocation.getCurrentPosition(p=>{S.parked={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()};save();render();toast("Sitio guardado")},()=>toast("No puedo saber dónde estás"),{enableHighAccuracy:true,timeout:15000});
-}
-
 /* ---------- Tiempo (Open-Meteo) ---------- */
 const wx={done:false};
 const wxIc=(c,day=1)=>c===0?(day?"sun":"moon"):c<=2?(day?"psun":"moon"):c===3?"cloud":c<=48?"fog":c<=67?"rain":c<=77?"snow":c<=82?"rain":c<=86?"snow":"storm";
@@ -534,7 +395,7 @@ setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.
 /* ---------- Actualización automática ----------
    Las apps de la pantalla de inicio del iPhone guardan la página antigua.
    Al abrirla o volver a ella, se mira si hay versión nueva en GitHub y se recarga sola. */
-const VERSION="2026-11-27-3";
+const VERSION="2026-11-27-4";
 async function checkUpdate(){
   try{
     const r=await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"});
