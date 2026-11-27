@@ -43,7 +43,8 @@ button:active{transform:scale(.95)}
 button{transition:transform .1s,background .2s}
 
 /* ===== Disposición apaisada (principal) ===== */
-.app{height:100%;display:grid;gap:var(--gap);grid-template-columns:76px minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1fr)}
+.app{height:100%;display:grid;gap:var(--gap);grid-template-columns:76px minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.app>*{min-height:0}
 .dock{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}
 .dock .time{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px;letter-spacing:-.3px}
 .dock .apps{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
@@ -54,61 +55,66 @@ button{transition:transform .1s,background .2s}
 .dk.wa{background:linear-gradient(160deg,#3ee07a,#11a85a)}
 .dk.set{background:var(--glass2);box-shadow:none;width:46px;height:46px;border-radius:15px}
 
-/* Velocímetro */
-.speed{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
-.gwrap{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:center}
-.gauge{height:100%;max-height:300px;width:auto;aspect-ratio:1;max-width:100%}
+/* Velocímetro, centrado y protagonista */
+.speed{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px}
+.gwrap{position:relative;width:100%;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gauge{height:100%;max-height:420px;width:auto;aspect-ratio:1;max-width:100%;display:block}
 .gcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.sv{font-size:clamp(52px,19vh,104px);font-weight:800;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.su{font-size:13px;color:var(--mut);font-weight:600;margin-top:4px;letter-spacing:.02em}
-.hd{margin-top:6px;font-size:13px;font-weight:700;color:var(--a1);display:flex;gap:4px;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin-top:6px}
+.sv{font-size:clamp(60px,26vh,140px);font-weight:800;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.su{font-size:14px;color:var(--mut);font-weight:600;margin-top:4px;letter-spacing:.02em}
+.hd{margin-top:6px;font-size:13px;font-weight:700;color:var(--a1);display:flex;gap:4px;align-items:center;min-height:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;width:100%;max-width:520px;margin-top:6px;align-items:stretch}
 .st{text-align:center;padding:6px 2px;border-radius:14px;background:rgba(255,255,255,.04)}
 .st b{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st span{font-size:11px;color:var(--mut)}
-.gps{position:absolute;top:12px;left:14px;font-size:12px;color:var(--warn);font-weight:600;display:flex;gap:6px;align-items:center}
-.gps::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.trip{border-radius:14px;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:linear-gradient(150deg,var(--a1),var(--a2));color:#031018;white-space:nowrap}
+.trip svg{width:16px;height:16px}
+.trip.on{background:linear-gradient(150deg,#ff6b6b,#e0263b);color:#fff}
+.gps{position:absolute;top:12px;left:14px;font-size:12px;color:var(--warn);font-weight:600;display:flex;gap:6px;align-items:center;max-width:calc(100% - 28px)}
+.gps::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .gps.ok{color:var(--ok)}
 .gps:empty{display:none}
 
-/* Columna central */
-.mid{display:grid;gap:var(--gap);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
-.dest{padding:12px;display:flex;flex-direction:column;gap:8px}
-.lbl{font-size:12px;color:var(--mut);font-weight:600;padding:0 4px}
-.go{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:18px;background:var(--glass2);text-align:left;min-height:46px}
-.go .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
-.go b{display:block;font-size:16px}
-.go small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Panel derecho: el tiempo en ruta */
+.side{display:flex;flex-direction:column;padding:14px 16px;gap:10px;min-height:0}
+.now{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.now .t{font-size:clamp(40px,15vh,64px);font-weight:750;letter-spacing:-.04em;line-height:.95}
+.now .d{font-size:15px;font-weight:650;margin-top:2px}
+.now .mm{font-size:12px;color:var(--mut);margin-top:2px}
+.now .big{width:clamp(48px,17vh,76px);height:clamp(48px,17vh,76px)}
+.rainmsg{font-size:13px;font-weight:600;padding:8px 11px;border-radius:12px;background:rgba(90,162,255,.12);color:#9cc4ff;display:flex;gap:8px;align-items:center}
+.rainmsg.dry{background:rgba(52,211,153,.1);color:#7fe3bd}
+.rainmsg svg{width:16px;height:16px;flex:none}
+.hours{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1;min-height:0;align-content:center}
+.hr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px;background:rgba(255,255,255,.035)}
+.hr small{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hr b{font-size:15px;font-variant-numeric:tabular-nums}
+.hr em{font-style:normal;font-size:11px;font-weight:700;color:#7fb2ff;min-height:13px}
+.hr svg{width:24px;height:24px}
+.sunrow{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:600;gap:8px}
+.sunrow span{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.sunrow svg{width:15px;height:15px}
+.dest{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--glass2);text-align:left;min-height:46px}
+.go .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
+.go b{display:block;font-size:14px}
+.go small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go>div{min-width:0}
-.wx{padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
-.wx .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.wx .t{font-size:clamp(30px,10vh,44px);font-weight:700;letter-spacing:-.03em}
-.wx .mm{font-size:12px;color:var(--mut)}
-.wx .day{font-size:13px;color:var(--mut);font-weight:600}
-.wx svg{width:44px;height:44px}
 
-/* Accesos rápidos */
-.quick{padding:10px;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(64px,1fr);overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Botones de los menús */
 .q{border-radius:18px;background:var(--glass2);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:10px 12px;text-align:left}
-.q b{display:block;font-size:14px;font-weight:650;line-height:1.15}
-.q small{display:block;margin-top:2px;font-size:11px;color:var(--mut)}
+.q b{display:block;font-size:15px;font-weight:650;line-height:1.15}
+.q small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
 .q .ic{color:var(--c,#fff)}
-.q.hot{background:linear-gradient(150deg,var(--a1),var(--a2));color:#031018}
-.q.hot small{color:rgba(3,16,24,.7)}
-.q.hot .ic{color:#031018}
-.q.stop{background:linear-gradient(150deg,#ff6b6b,#e0263b);color:#fff}
-.q.stop small{color:rgba(255,255,255,.75)}
-.q.stop .ic{color:#fff}
 
-/* ===== Vertical: todo apilado ===== */
+/* ===== Vertical ===== */
 @media (orientation:portrait){
-  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) auto minmax(0,1fr) auto}
-  .dock{flex-direction:row;padding:8px 12px;order:4}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) auto}
+  .dock{flex-direction:row;padding:8px 12px;order:3}
   .dock .apps{flex-direction:row;justify-content:space-around}
   .dock .time{display:none}
-  .speed{order:1}
-  .mid{order:2;grid-template-columns:1fr 1fr;grid-template-rows:auto}
-  .quick{order:3;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .trip{grid-column:1/-1;justify-content:center;min-height:40px}
 }
 /* Pantallas bajas en horizontal (iPhone) */
 @media (orientation:landscape) and (max-height:430px){
@@ -116,10 +122,11 @@ button{transition:transform .1s,background .2s}
   .dk{width:48px;height:48px;border-radius:15px}
   .dk.set{width:42px;height:42px}
   .dock .apps{gap:6px}
-  .app{grid-template-columns:66px minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1fr)}
+  .app{grid-template-columns:66px minmax(0,1.45fr) minmax(0,1fr)}
   .st b{font-size:14px}
-  .go{min-height:40px}.go .ic{width:32px;height:32px}
-  .quick{grid-auto-rows:minmax(56px,1fr)}
+  .side{padding:12px 14px;gap:7px}
+  .go{min-height:40px;padding:6px 8px}
+  .hr{padding:4px 0}
 }
 
 /* Hojas */
@@ -167,7 +174,7 @@ body.night .dk{filter:brightness(.8)}
       <button class="dk tel" id="bTel" aria-label="Llamar"></button>
       <button class="dk wa" id="bWa" aria-label="WhatsApp"></button>
     </div>
-    <button class="dk set" id="bSet" aria-label="Ajustes"></button>
+    <button class="dk set" id="bSet" aria-label="Más"></button>
   </nav>
 
   <section class="speed glass">
@@ -188,22 +195,23 @@ body.night .dk{filter:brightness(.8)}
       <div class="st"><b id="dist">0,0 km</b><span>Recorrido</span></div>
       <div class="st"><b id="ttime">0:00</b><span>Tiempo</span></div>
       <div class="st"><b id="vmax">0</b><span>Máxima</span></div>
+      <button class="trip" id="tripBtn"></button>
     </div>
   </section>
 
-  <section class="mid">
-    <div class="dest glass">
-      <div class="lbl">Ir a</div>
+  <section class="side glass">
+    <div class="now">
+      <div><div class="t" id="wt">—</div><div class="d" id="wd">Tiempo</div><div class="mm" id="wmm"></div></div>
+      <div id="wi"></div>
+    </div>
+    <div class="rainmsg" id="rain" hidden></div>
+    <div class="hours" id="hours"></div>
+    <div class="sunrow" id="sun"></div>
+    <div class="dest">
       <button class="go" id="goHome"></button>
       <button class="go" id="goWork"></button>
     </div>
-    <div class="wx glass" id="wx">
-      <div class="row1"><div><div class="t" id="wt">—</div><div class="mm" id="wmm">Tiempo</div></div><div id="wi"></div></div>
-      <div class="day" id="wday"></div>
-    </div>
   </section>
-
-  <section class="quick glass" id="quick"></section>
 </div>
 
 <div class="sheet" id="pickSheet"><div class="panel">
@@ -278,6 +286,8 @@ const P={
   snow:'<path d="M7 15a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 6.5a4 4 0 0 1-.5 8.5z"/><path d="M8 19h.01M12 21h.01M16 19h.01"/>',
   storm:'<path d="M7 15a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 6.5a4 4 0 0 1-.5 8.5z"/><path d="M12 15l-2 4h4l-2 4"/>',
   fog:'<path d="M4 9h16M4 13h16M6 17h12"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   psun:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1"/><path d="M9 20a4 4 0 0 1-.4-8A5 5 0 0 1 18 12.5a3.5 3.5 0 0 1-.5 7.5z"/>'
 };
 const I=(n,st='')=>`<svg class="i" viewBox="0 0 24 24" style="${st}">${P[n]}</svg>`;
@@ -300,13 +310,13 @@ const musicUrl=()=>S.music==="spotify"?"spotify:":S.music==="youtube"?"youtubemu
 const navName=()=>({apple:"Apple Mapas",google:"Google Maps",waze:"Waze"})[S.nav];
 
 /* ---------- Dock y destinos ---------- */
-$("bNav").innerHTML=I("nav");$("bMus").innerHTML=I("music");$("bTel").innerHTML=I("phone");$("bWa").innerHTML=I("chat");$("bSet").innerHTML=I("set");
+$("bNav").innerHTML=I("nav");$("bMus").innerHTML=I("music");$("bTel").innerHTML=I("phone");$("bWa").innerHTML=I("chat");$("bSet").innerHTML=I("more");
 document.querySelectorAll(".x").forEach(b=>b.innerHTML=I("x","width:20px;height:20px"));
 $("bNav").onclick=()=>openNav();
 $("bMus").onclick=()=>go(musicUrl());
 $("bTel").onclick=()=>openCall();
 $("bWa").onclick=()=>go("whatsapp://");
-$("bSet").onclick=()=>{fillSettings();openSheet("setSheet")};
+$("bSet").onclick=()=>openMore();
 
 function renderDest(){
   const btn=(id,ic,bg,name,addr)=>{$(id).innerHTML=`<div class="ic" style="background:${bg}">${I(ic,"width:20px;height:20px")}</div><div><b>${name}</b><small>${addr?esc(addr):"Toca para añadir"}</small></div>`};
@@ -316,26 +326,21 @@ function renderDest(){
 $("goHome").onclick=()=>S.home?go(navUrl(S.home)):(fillSettings(),openSheet("setSheet"));
 $("goWork").onclick=()=>S.work?go(navUrl(S.work)):(fillSettings(),openSheet("setSheet"));
 
-/* ---------- Accesos rápidos ---------- */
-function quickItems(){
-  const q=[
-    trip.on?{ic:"stop",cls:"stop",label:"Parar viaje",sub:"Contando km",fn:toggleTrip}:{ic:"play",cls:"hot",label:"Empezar viaje",sub:"Velocidad y km",fn:toggleTrip},
-    {ic:"fuel",c:"#ffb020",label:"Gasolinera",sub:"Más cercana",fn:()=>go(searchUrl("gasolinera"))},
-    {ic:"park",c:"#5aa2ff",label:"Parking",sub:"Cerca de mí",fn:()=>go(searchUrl("parking"))},
-    {ic:"pin",c:"#ff4d5e",label:"Aparqué aquí",sub:S.parked?"Ver mi coche":"Guardar sitio",fn:parkHere},
+/* ---------- Botón de viaje y menú "Más" ---------- */
+const tileHTML=x=>`<span class="ic" style="--c:${x.c||"#fff"}">${I(x.ic)}</span><div><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div>`;
+function renderTrip(){$("tripBtn").className="trip"+(trip.on?" on":"");$("tripBtn").innerHTML=trip.on?I("stop")+"Parar":I("play")+"Viaje"}
+$("tripBtn").onclick=()=>toggleTrip();
+function openMore(){
+  const it=[
     {ic:"msg",c:"#34d399",label:"Mensajes",fn:()=>go("sms:")},
     {ic:"pod",c:"#b37cff",label:"Podcasts",fn:()=>go("podcasts://")},
+    {ic:"screen",c:lock?"#40e0d0":"#8a90a0",label:"Pantalla",sub:lock?"Siempre encendida":"Normal",fn:()=>wake(!lock)},
   ];
-  S.shortcuts.forEach(n=>q.push({ic:"bolt",c:"#b37cff",label:n,sub:"Atajo",fn:()=>go("shortcuts://run-shortcut?name="+encodeURIComponent(n))}));
-  q.push({ic:"screen",c:lock?"#40e0d0":"#8a90a0",label:"Pantalla",sub:lock?"Siempre encendida":"Normal",fn:()=>wake(!lock)});
-  return q;
+  S.shortcuts.forEach(n=>it.push({ic:"bolt",c:"#b37cff",label:n,sub:"Atajo",fn:()=>go("shortcuts://run-shortcut?name="+encodeURIComponent(n))}));
+  it.push({ic:"set",c:"#8a90a0",label:"Ajustes",fn:()=>{fillSettings();openSheet("setSheet")}});
+  pick("Más",it);
 }
-const tileHTML=x=>`<span class="ic" style="--c:${x.c||"#fff"}">${I(x.ic)}</span><div><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div>`;
-function renderQuick(){
-  const g=$("quick");g.innerHTML="";
-  quickItems().forEach(x=>{const b=document.createElement("button");b.className="q "+(x.cls||"");b.innerHTML=tileHTML(x);b.onclick=x.fn;g.appendChild(b)});
-}
-const render=()=>{renderDest();renderQuick()};
+const render=()=>{renderDest();renderTrip()};
 
 /* ---------- Hojas ---------- */
 const openSheet=id=>$(id).classList.add("open");
@@ -353,7 +358,9 @@ function openNav(){
   if(S.home) it.push({ic:"home",c:"#5aa2ff",label:"Casa",sub:S.home,fn:()=>go(navUrl(S.home))});
   if(S.work) it.push({ic:"work",c:"#ffb020",label:"Trabajo",sub:S.work,fn:()=>go(navUrl(S.work))});
   it.push({ic:"map",c:"#40e0d0",label:"Abrir "+navName(),fn:()=>go(navApp())});
-  it.push({ic:"fuel",c:"#ffb020",label:"Gasolinera",fn:()=>go(searchUrl("gasolinera"))});
+  it.push({ic:"fuel",c:"#ffb020",label:"Gasolinera",sub:"Más cercana",fn:()=>go(searchUrl("gasolinera"))});
+  it.push({ic:"park",c:"#5aa2ff",label:"Parking",sub:"Cerca de mí",fn:()=>go(searchUrl("parking"))});
+  it.push({ic:"pin",c:"#ff4d5e",label:S.parked?"Mi coche":"Aparqué aquí",sub:S.parked?"Ver dónde está":"Guardar sitio",fn:parkHere});
   pick("¿A dónde vamos?",it);
 }
 function openCall(){
@@ -380,7 +387,6 @@ function applyNight(){const h=new Date().getHours();document.body.classList.togg
 function tick(){
   const d=new Date();
   $("dtime").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
-  {const t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});$("wday").textContent=t[0].toUpperCase()+t.slice(1)}
   if(trip.on){const s=Math.floor((Date.now()-trip.start)/1000);$("ttime").textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")}
   applyNight();
 }
@@ -389,10 +395,9 @@ function tick(){
 let lock=null;
 async function wake(on){
   try{
-    if(on){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null;renderQuick()})}
+    if(on){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}
     else if(lock){await lock.release();lock=null}
   }catch(e){if(on)toast("No se puede mantener la pantalla encendida aquí")}
-  renderQuick();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&trip.on&&!lock)wake(true)});
 
@@ -486,21 +491,39 @@ function saveParking(){
 
 /* ---------- Tiempo (Open-Meteo) ---------- */
 const wx={done:false};
-const wxIc=c=>c===0?"sun":c<=2?"psun":c===3?"cloud":c<=48?"fog":c<=67?"rain":c<=77?"snow":c<=82?"rain":c<=86?"snow":"storm";
-const wxCol=c=>c<=2?"#ffc25a":c>=95?"#b37cff":c>=51?"#5aa2ff":"#c9cfdb";
+const wxIc=(c,day=1)=>c===0?(day?"sun":"moon"):c<=2?(day?"psun":"moon"):c===3?"cloud":c<=48?"fog":c<=67?"rain":c<=77?"snow":c<=82?"rain":c<=86?"snow":"storm";
+const wxCol=(c,day=1)=>c<=2?(day?"#ffc25a":"#c9d4ff"):c>=95?"#b37cff":c>=51?"#5aa2ff":"#c9cfdb";
+const wxTxt=c=>c===0?"Despejado":c<=2?"Nubes y claros":c===3?"Cubierto":c<=48?"Niebla":c<=55?"Llovizna":c<=57?"Llovizna helada":c<=63?"Lluvia":c<=67?"Lluvia fuerte":c<=77?"Nieve":c<=82?"Chubascos":c<=86?"Chubascos de nieve":"Tormenta";
+const hm=t=>t.slice(11,16);
 async function loadWeather(lat,lon){
   wx.done=true;
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
-    const j=await r.json(),code=+j.current.weather_code;
-    $("wt").textContent=Math.round(j.current.temperature_2m)+"°";
-    $("wmm").textContent=`Mín ${Math.round(j.daily.temperature_2m_min[0])}° · Máx ${Math.round(j.daily.temperature_2m_max[0])}°`;
-    $("wi").innerHTML=I(wxIc(code),`width:44px;height:44px;color:${wxCol(code)}`);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=2&forecast_hours=12`);
+    const j=await r.json(),cu=j.current,code=+cu.weather_code;
+    $("wt").textContent=Math.round(cu.temperature_2m)+"°";
+    $("wd").textContent=wxTxt(code);
+    $("wmm").textContent=`Mín ${Math.round(j.daily.temperature_2m_min[0])}° · Máx ${Math.round(j.daily.temperature_2m_max[0])}° · Sensación ${Math.round(cu.apparent_temperature)}°`;
+    $("wi").innerHTML=I(wxIc(code,cu.is_day),`color:${wxCol(code,cu.is_day)}`).replace('class="i"','class="i big"');
+    /* próximas 5 horas */
+    const h=j.hourly,start=Math.max(0,h.time.findIndex(t=>t>=cu.time.slice(0,13)));
+    const idx=[0,1,2,3,4].map(k=>start+k).filter(i=>i<h.time.length);
+    $("hours").innerHTML=idx.map((i,k)=>{const c=+h.weather_code[i],p=h.precipitation_probability[i];
+      return `<div class="hr"><small>${k===0?"Ahora":hm(h.time[i])}</small>${I(wxIc(c,h.is_day[i]),`color:${wxCol(c,h.is_day[i])}`)}<b>${Math.round(h.temperature_2m[i])}°</b><em>${p>=20?p+"%":""}</em></div>`}).join("");
+    /* aviso de lluvia en las próximas horas */
+    let first=-1;for(let i=start;i<h.time.length;i++){if(h.precipitation[i]>=0.2&&h.precipitation_probability[i]>=40){first=i;break}}
+    const rm=$("rain");rm.hidden=false;
+    if(first===-1){rm.className="rainmsg dry";rm.innerHTML=I("sun")+"Sin lluvia en las próximas horas"}
+    else if(first===start){rm.className="rainmsg";rm.innerHTML=I("rain")+"Está lloviendo · conduce con cuidado"}
+    else{rm.className="rainmsg";rm.innerHTML=I("rain")+`Lluvia hacia las ${hm(h.time[first])}`}
+    /* sol */
+    const nowS=cu.time,sr=j.daily.sunrise,ss=j.daily.sunset;
+    const nextSet=ss[0]>nowS?ss[0]:ss[1],nextRise=sr[0]>nowS?sr[0]:sr[1];
+    $("sun").innerHTML=`<span>${I("sun")}Amanece ${hm(nextRise)}</span><span>${I("moon")}Anochece ${hm(nextSet)}</span>`;
   }catch(e){wx.done=false}
 }
-$("wi").innerHTML=I("psun","width:44px;height:44px;color:#8a90a0");
+$("wi").innerHTML=I("psun","color:#8a90a0").replace('class="i"','class="i big"');
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>loadWeather(p.coords.latitude,p.coords.longitude),()=>{},{timeout:10000,maximumAge:600000});
-setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.prev.c.longitude)}},30*60*1000);
+setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.prev.c.longitude)}},20*60*1000);
 
 /* ---------- Arranque ---------- */
 render();tick();setInterval(tick,1000);startGps();
