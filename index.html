@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coche">
 <meta name="theme-color" content="#06070b">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Modo coche</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2340e0d0'/%3E%3Cstop offset='1' stop-color='%233a7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2306070b'/%3E%3Cpath d='M42 128 A58 58 0 1 1 138 128' fill='none' stroke='%23222630' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M42 128 A58 58 0 0 1 120 46' fill='none' stroke='url(%23g)' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='96' r='10' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -529,6 +530,23 @@ async function loadWeather(lat,lon){
 $("wi").innerHTML=I("psun","color:#8a90a0").replace('class="i"','class="i big"');
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>loadWeather(p.coords.latitude,p.coords.longitude),()=>{},{timeout:10000,maximumAge:600000});
 setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.prev.c.longitude)}},20*60*1000);
+
+/* ---------- Actualización automática ----------
+   Las apps de la pantalla de inicio del iPhone guardan la página antigua.
+   Al abrirla o volver a ella, se mira si hay versión nueva en GitHub y se recarga sola. */
+const VERSION="2026-11-27-3";
+async function checkUpdate(){
+  try{
+    const r=await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"});
+    const m=/const VERSION="([^"]+)"/.exec(await r.text());
+    if(m&&m[1]!==VERSION){
+      let n=0;try{n=+sessionStorage.getItem("mcReload")||0}catch(e){}
+      if(n<2){try{sessionStorage.setItem("mcReload",n+1)}catch(e){}location.replace(location.pathname+"?v="+m[1])}
+    }
+  }catch(e){}
+}
+checkUpdate();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 
 /* ---------- Arranque ---------- */
 render();tick();setInterval(tick,1000);startGps();
