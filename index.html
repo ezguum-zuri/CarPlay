@@ -190,7 +190,7 @@ body.night .dk{filter:brightness(.8)}
   <h2>Ajustes<button class="x" data-close aria-label="Cerrar"></button></h2>
   <h3>Pantalla</h3>
   <div class="row"><select id="night"><option value="auto">Modo noche automático (20:00–8:00)</option><option value="on">Modo noche siempre</option><option value="off">Modo noche nunca</option></select></div>
-  <p class="hint">Con "Viaje" en marcha, la pantalla no se apaga.</p>
+  <p class="hint">El viaje empieza solo al pasar de 10 km/h y termina tras 5 minutos parado. Mientras dura, la pantalla no se apaga; si se apagara, toca la pantalla una vez.</p>
   <h3>Instalar</h3>
   <p class="hint">En Safari: Compartir → "Añadir a pantalla de inicio". Para que se abra sola al subir al coche: app Atajos → Automatización → "Bluetooth" (el del coche) → "Abrir URL" con la dirección de esta página.</p>
   <div style="height:14px"></div>
@@ -273,12 +273,14 @@ function tick(){
 
 /* ---------- Pantalla encendida ---------- */
 let lock=null;
-async function wake(on){
+async function wake(on,quiet){
   try{
-    if(on){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}
+    if(on){if(lock)return;lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}
     else if(lock){await lock.release();lock=null}
-  }catch(e){if(on)toast("No se puede mantener la pantalla encendida aquí")}
+  }catch(e){if(on&&!quiet)toast("No se puede mantener la pantalla encendida aquí")}
 }
+/* si el viaje empezó solo y Safari no dejó bloquear la pantalla, basta con tocar cualquier sitio */
+document.addEventListener("pointerdown",()=>{if(trip.on&&!lock)wake(true,true)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&trip.on&&!lock)wake(true)});
 
 /* ---------- Velocímetro ---------- */
@@ -318,11 +320,36 @@ function startGps(){
     else if(!gps.lastFix)setGps("Buscando GPS…");
   },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
-function toggleTrip(){
-  if(trip.on){trip.on=false;wake(false);render();return}
+/* Viaje automático: empieza al pasar de 10 km/h unos segundos
+   y termina tras 5 minutos parado. El botón sirve para pararlo o empezarlo a mano. */
+const AUTO={startKmh:10,startSecs:5,stopMins:5};
+let fastSince=0,stillSince=0,manualOff=false;
+function startTrip(auto){
   Object.assign(trip,{on:true,dist:0,max:0,start:Date.now(),lastDist:null});
   $("dist").textContent="0,0 km";$("vmax").textContent="0";$("ttime").textContent="0:00";
-  startGps();wake(true);render();
+  stillSince=0;startGps();wake(true,auto);render();
+  if(auto)toast("Viaje empezado");
+}
+function stopTrip(auto){
+  trip.on=false;wake(false);render();
+  if(auto)toast("Viaje terminado");
+}
+function toggleTrip(){
+  if(trip.on){stopTrip(false);manualOff=true}else{manualOff=false;startTrip(false)}
+}
+function autoTrip(v){
+  const now=Date.now();
+  if(v>=AUTO.startKmh){
+    stillSince=0;
+    if(!trip.on&&!manualOff){if(!fastSince)fastSince=now;else if(now-fastSince>=AUTO.startSecs*1000)startTrip(true)}
+  }else{
+    fastSince=0;
+    if(v<3){
+      if(!stillSince)stillSince=now;
+      if(manualOff&&now-stillSince>60000)manualOff=false;     /* tras parar a mano, vuelve a ser automático en la siguiente parada */
+      if(trip.on&&now-stillSince>=AUTO.stopMins*60000)stopTrip(true);
+    }
+  }
 }
 function onPos(p){
   const c=p.coords,t=p.timestamp||Date.now();
@@ -340,6 +367,7 @@ function onPos(p){
   gps.kmh=gps.kmh*0.35+kmh*0.65;           /* suaviza un poco */
   const v=gps.kmh<3?0:gps.kmh;
   setSpeed(v);
+  autoTrip(v);
   /* viaje */
   if(trip.on){
     if(trip.lastDist){const d=hav(trip.lastDist,c);if(c.accuracy<40&&d>Math.max(5,c.accuracy*0.5)){trip.dist+=d;trip.lastDist={latitude:c.latitude,longitude:c.longitude}}}
@@ -353,7 +381,7 @@ function onPos(p){
   if(!wx.done)loadWeather(c.latitude,c.longitude);
 }
 /* si deja de llegar señal, la aguja vuelve a 0 */
-setInterval(()=>{if(gps.lastFix&&Date.now()-gps.lastFix>10000){gps.kmh=0;setSpeed(0);$("heading").innerHTML="";setGps("Sin señal GPS")}},2000);
+setInterval(()=>{if(gps.lastFix&&Date.now()-gps.lastFix>10000){gps.kmh=0;setSpeed(0);$("heading").innerHTML="";setGps("Sin señal GPS");autoTrip(0)}},2000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")startGps()});
 
 /* ---------- Tiempo (Open-Meteo) ---------- */
@@ -395,7 +423,7 @@ setInterval(()=>{if(gps.prev){wx.done=false;loadWeather(gps.prev.c.latitude,gps.
 /* ---------- Actualización automática ----------
    Las apps de la pantalla de inicio del iPhone guardan la página antigua.
    Al abrirla o volver a ella, se mira si hay versión nueva en GitHub y se recarga sola. */
-const VERSION="2026-11-27-4";
+const VERSION="2026-11-27-5";
 async function checkUpdate(){
   try{
     const r=await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"});
