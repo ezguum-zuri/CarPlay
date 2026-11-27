@@ -74,6 +74,9 @@ button{transition:transform .1s,background .2s}
 .gps::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .gps.ok{color:var(--ok)}
 .gps:empty{display:none}
+.clock{position:absolute;top:8px;right:16px;text-align:right;line-height:1}
+.clock b{display:block;font-size:clamp(26px,9vh,40px);font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clock span{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:3px}
 
 /* Panel derecho: el tiempo en ruta */
 .side{display:flex;flex-direction:column;padding:14px 16px;gap:10px;min-height:0}
@@ -115,6 +118,8 @@ button{transition:transform .1s,background .2s}
   .dock .time{display:none}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
   .trip{grid-column:1/-1;justify-content:center;min-height:40px}
+  .speed{padding-top:58px}
+  .sv{font-size:clamp(56px,19vw,110px)}
 }
 /* Pantallas bajas en horizontal (iPhone) */
 @media (orientation:landscape) and (max-height:430px){
@@ -167,7 +172,6 @@ body.night .dk{filter:brightness(.8)}
 
 <div class="app">
   <nav class="dock glass">
-    <div class="time" id="dtime">--:--</div>
     <div class="apps">
       <button class="dk nav" id="bNav" aria-label="Navegar"></button>
       <button class="dk mus" id="bMus" aria-label="Música"></button>
@@ -179,6 +183,7 @@ body.night .dk{filter:brightness(.8)}
 
   <section class="speed glass">
     <div class="gps" id="gps"></div>
+    <div class="clock"><b id="clk">--:--</b><span id="cdate"></span></div>
     <div class="gwrap">
       <svg class="gauge" viewBox="0 0 220 220" id="gauge">
         <g id="ticks"></g>
@@ -386,7 +391,7 @@ $("addSc").onclick=()=>{const n=$("scName").value.trim();if(!n)return;S.shortcut
 function applyNight(){const h=new Date().getHours();document.body.classList.toggle("night",S.night==="on"||(S.night==="auto"&&(h>=20||h<8)))}
 function tick(){
   const d=new Date();
-  $("dtime").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  $("clk").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});{const t=d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");$("cdate").textContent=t[0].toUpperCase()+t.slice(1)}
   if(trip.on){const s=Math.floor((Date.now()-trip.start)/1000);$("ttime").textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")}
   applyNight();
 }
